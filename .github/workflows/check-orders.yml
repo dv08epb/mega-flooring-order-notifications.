@@ -1,0 +1,39 @@
+
+name: Mega Flooring Order Notifications
+
+on:
+  schedule:
+    - cron: "*/5 * * * *"
+
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: mega-flooring-order-checker
+  cancel-in-progress: false
+
+jobs:
+  check-orders:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 20
+
+      - name: Install dependencies
+        run: npm install axios firebase-admin
+
+      - name: Check Magento orders and send notifications
+        env:
+          FIREBASE_SERVICE_ACCOUNT: ${{ secrets.FIREBASE_SERVICE_ACCOUNT }}
+          FIREBASE_DATABASE_URL: ${{ secrets.FIREBASE_DATABASE_URL }}
+          MAGENTO_BASE_URL: ${{ secrets.MAGENTO_BASE_URL }}
+          MAGENTO_TOKEN: ${{ secrets.MAGENTO_TOKEN }}
+        run: node check-orders.js
