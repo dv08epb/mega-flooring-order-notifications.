@@ -158,10 +158,16 @@ async function main() {
   console.log(`Completed. Orders examined: ${orders.length}`);
 }
 
-main().catch((error) => {
-  console.error(
-    "Order checker failed:",
-    error.response?.data || error.message
-  );
-  process.exit(1);
-});
+main()
+  .catch((error) => {
+    console.error(
+      "Order checker failed:",
+      error.response?.data || error.message
+    );
+
+    process.exitCode = 1;
+  })
+  .finally(async () => {
+    await admin.app().delete();
+    console.log("Firebase connection closed.");
+  });
